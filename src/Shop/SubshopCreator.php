@@ -48,6 +48,11 @@ class SubshopCreator
         }
 
         $config = Registry::getConfig();
+        // the admin's mandate check reads iMaxMandates, which OxidStartController::pageStart() copies from the
+        // license (IMS) on every web request; console runs (OXID 7.5) skip pageStart and would always fail
+        if ($config->getConfigParam('iMaxMandates') === null) {
+            $config->setConfigParam('iMaxMandates', $config->getConfigParam('IMS'));
+        }
         $bridge = new ShopMainBridge();
         $shop = oxNew(Shop::class);
         $shop->setEnableMultilang(false);
